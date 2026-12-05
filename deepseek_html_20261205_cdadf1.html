@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Каталог рецептов · спокойный и светлый</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: 'Segoe UI', Roboto, system-ui, sans-serif;
+            background: #f9f7f3; color: #2e3b3b; line-height: 1.5;
+            padding: 1.5rem; min-height: 100vh;
+        }
+        .app { max-width: 1300px; margin: 0 auto; }
+        h1 { font-weight: 400; font-size: 2.2rem; letter-spacing: -0.5px; color: #2d4a4a; margin-bottom: 0.2rem; display: flex; align-items: center; gap: 0.5rem; }
+        h1 small { font-size: 1rem; color: #7f9f9f; font-weight: 300; margin-left: 0.75rem; }
+        .subhead { color: #5a7a7a; margin-bottom: 2rem; border-left: 4px solid #cbd8d8; padding-left: 1rem; font-style: italic; }
+        .toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 0.8rem; margin-bottom: 2rem; background: #ffffffdd; backdrop-filter: blur(4px); padding: 0.8rem 1.2rem; border-radius: 60px; box-shadow: 0 6px 16px rgba(0,0,0,0.02), 0 1px 4px rgba(0,0,0,0.03); border: 1px solid #e3eae5; }
+        .search-box { flex: 1 1 220px; display: flex; align-items: center; background: #f3f7f5; border-radius: 40px; padding: 0.2rem 0.2rem 0.2rem 1rem; border: 1px solid #dee8e3; }
+        .search-box input { flex: 1; border: none; background: transparent; padding: 0.6rem 0.4rem; font-size: 0.95rem; outline: none; color: #1e2e2e; }
+        .search-box input::placeholder { color: #9bb0ab; }
+        .btn { background: #ffffff; border: 1px solid #cfdfd9; padding: 0.6rem 1.3rem; border-radius: 40px; font-size: 0.95rem; font-weight: 500; color: #2d4a4a; cursor: pointer; transition: all 0.15s ease; display: inline-flex; align-items: center; gap: 0.4rem; white-space: nowrap; box-shadow: 0 1px 3px rgba(0,0,0,0.02); }
+        .btn:hover { background: #eef5f2; border-color: #b8cec7; }
+        .btn-primary { background: #2d4a4a; border-color: #2d4a4a; color: white; }
+        .btn-primary:hover { background: #1f3a3a; border-color: #1f3a3a; }
+        .btn-ghost { background: transparent; border: 1px solid #dee8e3; }
+        .btn-small { padding: 0.4rem 1rem; font-size: 0.85rem; }
+        .btn-sync { background: #e8f0ec; border-color: #b8cec7; font-size: 0.85rem; padding: 0.45rem 1rem; }
+        .sections { display: flex; gap: 1rem; flex-wrap: wrap; margin-bottom: 2rem; }
+        .section-badge { background: #ecf3f0; border-radius: 40px; padding: 0.3rem 1.2rem; font-size: 0.85rem; color: #40605a; font-weight: 500; border: 1px solid #d3e0db; }
+        .cards-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 1.3rem; margin: 1.5rem 0 2.5rem; }
+        .recipe-card { background: #ffffff; border-radius: 24px; padding: 1.3rem 1.3rem 1rem; box-shadow: 0 8px 20px -8px rgba(40,60,55,0.08), 0 2px 6px rgba(0,0,0,0.02); border: 1px solid #eef3f0; display: flex; flex-direction: column; transition: transform 0.1s, box-shadow 0.2s; cursor: pointer; }
+        .recipe-card:hover { transform: translateY(-3px); box-shadow: 0 18px 28px -12px rgba(30,60,50,0.12), 0 4px 10px rgba(0,0,0,0.02); border-color: #d7e6e0; }
+        .card-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 0.8rem; }
+        .card-title { font-size: 1.25rem; font-weight: 500; color: #1e3535; line-height: 1.3; word-break: break-word; padding-right: 0.5rem; }
+        .meal-tag { font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.02em; background: #e7f0ec; color: #3f625a; padding: 0.2rem 0.8rem; border-radius: 30px; white-space: nowrap; border: 1px solid #d0e0d9; }
+        .card-preview { color: #5f7a74; font-size: 0.9rem; margin: 0.4rem 0 1rem; flex: 1; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; word-break: break-word; }
+        .card-actions { display: flex; justify-content: space-between; align-items: center; margin-top: 0.6rem; border-top: 1px solid #edf3f0; padding-top: 0.9rem; }
+        .btn-open { background: transparent; border: 1px solid #cfdfd9; border-radius: 40px; padding: 0.35rem 1.1rem; font-size: 0.85rem; font-weight: 500; color: #2d4a4a; cursor: pointer; transition: all 0.1s; }
+        .btn-open:hover { background: #e2efea; border-color: #b8cec7; }
+        .btn-delete { background: transparent; border: none; color: #a0b5af; cursor: pointer; font-size: 1.2rem; line-height: 1; padding: 0.2rem 0.5rem; border-radius: 30px; transition: all 0.1s; }
+        .btn-delete:hover { color: #b05a5a; background: #f8eeee; }
+        .add-form-container { background: #ffffff; border-radius: 32px; padding: 1.8rem 2rem; margin: 1.8rem 0 2.5rem; border: 1px solid #e3eee9; box-shadow: 0 12px 28px -16px rgba(0,0,0,0.06); display: none; }
+        .add-form-container.active { display: block; }
+        .form-row { display: flex; flex-wrap: wrap; gap: 1rem; margin-bottom: 1rem; }
+        .form-group { flex: 1 1 200px; display: flex; flex-direction: column; gap: 0.3rem; }
+        .form-group label { font-size: 0.85rem; font-weight: 500; color: #41635b; letter-spacing: 0.01em; }
+        .form-group input, .form-group select, .form-group textarea { padding: 0.7rem 1rem; border: 1px solid #d9e6e1; border-radius: 16px; font-size: 0.95rem; font-family: inherit; background: #fbfdfc; transition: 0.15s; outline: none; resize: vertical; }
+        .form-group input:focus, .form-group select:focus, .form-group textarea:focus { border-color: #9ebfaf; background: #ffffff; box-shadow: 0 0 0 3px #deefe8; }
+        textarea { min-height: 80px; }
+        .form-actions { display: flex; gap: 0.8rem; justify-content: flex-end; margin-top: 0.6rem; }
+        .menu-section { margin: 3rem 0 2rem; }
+        .menu-header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; margin-bottom: 1rem; }
+        .menu-header h2 { font-weight: 400; font-size: 1.7rem; color: #2d4a4a; }
+        .week-table { width: 100%; border-collapse: separate; border-spacing: 0 6px; background: transparent; font-size: 0.9rem; }
+        .week-table th { background: #e7f0ec; color: #2e4942; font-weight: 500; padding: 0.8rem 0.5rem; border-radius: 20px 20px 0 0; font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.03em; text-align: center; border-bottom: 2px solid #d1e2da; }
+        .week-table td { background: #ffffff; padding: 0.5rem 0.5rem; border-radius: 16px; text-align: center; box-shadow: 0 2px 6px rgba(0,0,0,0.01); border: 1px solid #edf3f0; vertical-align: middle; height: 65px; }
+        .day-label { font-weight: 500; background: #f4f9f6; color: #2e4942; text-align: left; padding-left: 1rem !important; width: 110px; white-space: nowrap; }
+        .menu-select { width: 100%; padding: 0.45rem 0.3rem; border: 1px solid #e0ebe6; border-radius: 14px; background: #ffffff; font-size: 0.85rem; font-family: inherit; color: #2e3b3b; outline: none; cursor: pointer; transition: 0.1s; }
+        .menu-select:focus { border-color: #9ebfaf; box-shadow: 0 0 0 2px #deefe8; }
+        .menu-select option { background: white; }
+        .menu-actions { display: flex; gap: 0.8rem; flex-wrap: wrap; justify-content: flex-end; margin-top: 1.2rem; }
+        .modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(30,45,40,0.25); backdrop-filter: blur(3px); display: flex; align-items: center; justify-content: center; padding: 1.5rem; z-index: 1000; visibility: hidden; opacity: 0; transition: opacity 0.2s, visibility 0.2s; }
+        .modal-overlay.visible { visibility: visible; opacity: 1; }
+        .modal { background: #fefefe; max-width: 650px; width: 100%; max-height: 85vh; border-radius: 32px; box-shadow: 0 30px 50px -20px rgba(20,40,30,0.3); display: flex; flex-direction: column; overflow: hidden; border: 1px solid #e0ece7; transform: scale(0.97); transition: transform 0.2s; }
+        .modal-overlay.visible .modal { transform: scale(1); }
+        .modal-header { padding: 1.5rem 1.8rem 0.8rem; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #e8f1ed; }
+        .modal-title { font-size: 1.7rem; font-weight: 400; color: #1e3535; word-break: break-word; padding-right: 1rem; }
+        .modal-close-icon { background: transparent; border: none; font-size: 2rem; line-height: 1; color: #8fa8a0; cursor: pointer; padding: 0 0.5rem; transition: color 0.1s; }
+        .modal-close-icon:hover { color: #385e55; }
+        .modal-content { padding: 1.2rem 1.8rem 1.8rem; overflow-y: auto; font-size: 1rem; color: #2b3f3a; }
+        .recipe-section { margin-bottom: 1.4rem; }
+        .recipe-section h4 { font-weight: 500; font-size: 0.9rem; text-transform: uppercase; letter-spacing: 0.04em; color: #628b7d; margin-bottom: 0.3rem; }
+        .recipe-section p { white-space: pre-wrap; word-break: break-word; background: #f6fbf8; padding: 0.7rem 1rem; border-radius: 18px; border: 1px solid #e4efe9; font-size: 0.95rem; }
+        .modal-footer { display: flex; gap: 0.8rem; padding: 1rem 1.8rem 1.5rem; border-top: 1px solid #e8f1ed; justify-content: flex-end; background: #ffffff; }
+        .toast { position: fixed; bottom: 2rem; left: 50%; transform: translateX(-50%); background: #1f3a3a; color: #eaf6f2; padding: 0.7rem 2rem; border-radius: 60px; font-size: 0.95rem; box-shadow: 0 10px 25px -8px rgba(0,0,0,0.2); z-index: 2000; opacity: 0; transition: opacity 0.2s; pointer-events: none; }
+        .toast.show { opacity: 1; }
+        .empty-message { color: #8aa39b; font-style: italic; padding: 2rem; text-align: center; background: #f5faf7; border-radius: 40px; border: 1px dashed #c9dbd3; }
+        .sync-status { font-size: 0.75rem; color: #7f9f9f; margin-left: 0.5rem; }
+    </style>
+</head>
+<body>
+    <div class="app">
+        <h1>🍲 Каталог рецептов <small>тихо и просто</small></h1>
+        <div class="subhead">Сохраняйте блюда, составляйте меню на неделю — всё останется между открытиями.</div>
+
+        <div class="toolbar">
+            <div class="search-box">
+                <span style="color:#8aa39b;">🔍</span>
+                <input type="text" id="searchInput" placeholder="Поиск по названию или ингредиентам...">
+            </div>
+            <button class="btn btn-primary" id="toggleAddFormBtn">+ Новый рецепт</button>
+            <button class="btn btn-ghost" id="copyMenuBtn" title="Скопировать меню текстом">📋 Копировать меню</button>
+            <button class="btn btn-sync" id="syncToGoogleBtn" title="Сохранить все данные в Google Таблицу">☁ Сохранить в Google</button>
+            <button class="btn btn-sync" id="syncFromGoogleBtn" title="Загрузить данные из Google Таблицы">⬇ Загрузить из Google</button>
+            <span class="sync-status" id="syncStatus"></span>
+        </div>
+
+        <div class="add-form-container" id="addFormContainer">
+            <div class="form-row">
+                <div class="form-group" style="flex:2;">
+                    <label>Название рецепта</label>
+                    <input type="text" id="recipeName" placeholder="Например, овсяная каша с ягодами">
+                </div>
+                <div class="form-group" style="flex:1;">
+                    <label>Раздел</label>
+                    <select id="recipeMeal">
+                        <option value="Завтрак">Завтрак</option>
+                        <option value="Обед">Обед</option>
+                        <option value="Ужин">Ужин</option>
+                    </select>
+                </div>
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Ингредиенты</label>
+                    <textarea id="recipeIngredients" placeholder="Овсяные хлопья — 50 г&#10;Молоко — 200 мл&#10;Ягоды — по вкусу"></textarea>
+                </div>
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Способ приготовления</label>
+                    <textarea id="recipeSteps" placeholder="1. Вскипятить молоко...&#10;2. Добавить хлопья..."></textarea>
+                </div>
+            </div>
+            <div class="form-actions">
+                <button class="btn btn-ghost" id="cancelAddBtn">Отмена</button>
+                <button class="btn btn-primary" id="saveRecipeBtn">Сохранить рецепт</button>
+            </div>
+        </div>
+
+        <div style="display: flex; justify-content: space-between; align-items: center;">
+            <h2 style="font-weight:400; font-size:1.5rem; color:#2d4a4a;">Мои рецепты</h2>
+            <div class="sections">
+                <span class="section-badge">🍳 Завтрак</span>
+                <span class="section-badge">🍲 Обед</span>
+                <span class="section-badge">🍽️ Ужин</span>
+            </div>
+        </div>
+        <div class="cards-grid" id="recipeCardsContainer"></div>
+
+        <div class="menu-section">
+            <div class="menu-header">
+                <h2>Меню на неделю</h2>
+                <button class="btn btn-ghost btn-small" id="clearMenuBtn">Очистить меню</button>
+            </div>
+            <table class="week-table" id="weekMenuTable">
+                <thead>
+                    <tr><th>День</th><th>Завтрак</th><th>Обед</th><th>Ужин</th></tr>
+                </thead>
+                <tbody id="menuTableBody"></tbody>
+            </table>
+            <div class="menu-actions">
+                <button class="btn btn-ghost" id="copyMenuTextBtn">📋 Скопировать меню как текст</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="modalOverlay">
+        <div class="modal">
+            <div class="modal-header">
+                <div class="modal-title" id="modalTitle"></div>
+                <button class="modal-close-icon" id="modalCloseIconBtn">&times;</button>
+            </div>
+            <div class="modal-content" id="modalContent"></div>
+            <div class="modal-footer">
+                <button class="btn" id="modalCopyBtn">📋 Копировать</button>
+                <button class="btn btn-primary" id="modalCloseBtn">Закрыть</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="toast" id="toast"></div>
+
+    <script>
+        (function() {
+            const DAYS = ['Понедельник', 'Вторник', 'Среда', 'Четверг', 'Пятница', 'Суббота', 'Воскресенье'];
+            const MEALS = ['Завтрак', 'Обед', 'Ужин'];
+            const STORAGE_RECIPES = 'recipeCatalog_recipes_v1';
+            const STORAGE_MENU = 'recipeCatalog_weekMenu_v1';
+            const GOOGLE_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwn-VAuOcXbRhC3zfDNcOYAf_VjiFXCIwbxR6eLQZtNpVbeBFKk0kgg73fiwsWzuLe4/exec';
+
+            let recipes = [];
+            let weekMenu = {};
+
+            const searchInput = document.getElementById('searchInput');
+            const recipeCardsContainer = document.getElementById('recipeCardsContainer');
+            const addFormContainer = document.getElementById('addFormContainer');
+            const toggleAddFormBtn = document.getElementById('toggleAddFormBtn');
+            const cancelAddBtn = document.getElementById('cancelAddBtn');
+            const saveRecipeBtn = document.getElementById('saveRecipeBtn');
+            const copyMenuBtn = document.getElementById('copyMenuBtn');
+            const copyMenuTextBtn = document.getElementById('copyMenuTextBtn');
+            const clearMenuBtn = document.getElementById('clearMenuBtn');
+            const recipeNameInput = document.getElementById('recipeName');
+            const recipeMealSelect = document.getElementById('recipeMeal');
+            const recipeIngredientsTextarea = document.getElementById('recipeIngredients');
+            const recipeStepsTextarea = document.getElementById('recipeSteps');
+            const menuTableBody = document.getElementById('menuTableBody');
+            const modalOverlay = document.getElementById('modalOverlay');
+            const modalTitle = document.getElementById('modalTitle');
+            const modalContent = document.getElementById('modalContent');
+            const modalCopyBtn = document.getElementById('modalCopyBtn');
+            const modalCloseBtn = document.getElementById('modalCloseBtn');
+            const modalCloseIconBtn = document.getElementById('modalCloseIconBtn');
+            const toastEl = document.getElementById('toast');
+            const syncToGoogleBtn = document.getElementById('syncToGoogleBtn');
+            const syncFromGoogleBtn = document.getElementById('syncFromGoogleBtn');
+            const syncStatus = document.getElementById('syncStatus');
+
+            let currentModalRecipe = null;
+
+            function showToast(msg) {
+                toastEl.textContent = msg;
+                toastEl.classList.add('show');
+                clearTimeout(toastEl._timer);
+                toastEl._timer = setTimeout(() => toastEl.classList.remove('show'), 2200);
+            }
+
+            function setSyncStatus(txt) {
+                syncStatus.textContent = txt;
+            }
+
+            function generateId() {
+                return Date.now() + '-' + Math.random().toString(36).substr(2, 9);
+            }
+
+            // —— Хранилище ——
+            function loadRecipes() {
+                try {
+                    const raw = localStorage.getItem(STORAGE_RECIPES);
+                    if (raw) { const p = JSON.parse(raw); if (Array.isArray(p)) recipes = p; }
+                } catch(e) { recipes = []; }
+                recipes = recipes.filter(r => r && r.id && r.name && r.meal);
+            }
+            function saveRecipes() { localStorage.setItem(STORAGE_RECIPES, JSON.stringify(recipes)); }
+            function loadMenu() {
+                try {
+                    const raw = localStorage.getItem(STORAGE_MENU);
+                    if (raw) { const p = JSON.parse(raw); if (p && typeof p === 'object') weekMenu = p; }
+                } catch(e) { weekMenu = {}; }
+            }
+            function saveMenu() { localStorage.setItem(STORAGE_MENU, JSON.stringify(weekMenu)); }
+
+            // —— Google Sync (исправлено: text/plain вместо application/json) ——
+            async function syncToGoogle() {
+                if (!GOOGLE_SCRIPT_URL) {
+                    showToast('Сначала укажите URL скрипта в коде (GOOGLE_SCRIPT_URL)');
+                    return;
+                }
+                setSyncStatus('сохранение...');
+                try {
+                    const payload = { action: 'saveAll', recipes, weekMenu };
+                    const resp = await fetch(GOOGLE_SCRIPT_URL, {
+                        method: 'POST',
+                        redirect: 'follow',
+                        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                        body: JSON.stringify(payload)
+                    });
+                    const json = await resp.json();
+                    if (json.result === 'success') {
+                        showToast('Данные сохранены в Google Таблицу');
+                        setSyncStatus('✓ сохранено');
+                    } else {
+                        throw new Error(json.message || 'ошибка');
+                    }
+                } catch(e) {
+                    console.error(e);
+                    showToast('Не удалось сохранить в Google');
+                    setSyncStatus('✗ ошибка');
+                }
+                setTimeout(() => setSyncStatus(''), 4000);
+            }
+
+            async function syncFromGoogle() {
+                if (!GOOGLE_SCRIPT_URL) {
+                    showToast('Сначала укажите URL скрипта в коде');
+                    return;
+                }
+                if (!confirm('Загрузить данные из Google Таблицы? Текущие данные в браузере будут заменены.')) return;
+                setSyncStatus('загрузка...');
+                try {
+                    const resp = await fetch(GOOGLE_SCRIPT_URL + '?action=loadAll');
+                    const json = await resp.json();
+                    if (json.result === 'success' && json.data) {
+                        recipes = Array.isArray(json.data.recipes) ? json.data.recipes : [];
+                        weekMenu = json.data.weekMenu && typeof json.data.weekMenu === 'object' ? json.data.weekMenu : {};
+                        saveRecipes();
+                        saveMenu();
+                        renderRecipeCards();
+                        renderWeekMenu();
+                        showToast('Данные загружены из Google Таблицы');
+                        setSyncStatus('✓ загружено');
+                    } else {
+                        throw new Error(json.message || 'нет данных');
+                    }
+                } catch(e) {
+                    console.error(e);
+                    showToast('Не удалось загрузить из Google');
+                    setSyncStatus('✗ ошибка');
+                }
+                setTimeout(() => setSyncStatus(''), 4000);
+            }
+
+            // —— Карточки ——
+            function escapeHtml(text) {
+                if (!text) return '';
+                const d = document.createElement('div');
+                d.textContent = text;
+                return d.innerHTML;
+            }
+
+            function renderRecipeCards() {
+                const query = searchInput.value.trim().toLowerCase();
+                const filtered = recipes.filter(r => {
+                    if (!query) return true;
+                    return r.name.toLowerCase().includes(query) ||
+                           (r.ingredients && r.ingredients.toLowerCase().includes(query));
+                });
+
+                if (filtered.length === 0) {
+                    recipeCardsContainer.innerHTML = `<div class="empty-message">${recipes.length === 0 ? 'Пока нет рецептов. Добавьте первый!' : 'Ничего не найдено. Попробуйте изменить запрос.'}</div>`;
+                    return;
+                }
+
+                let html = '';
+                filtered.forEach(r => {
+                    const preview = r.ingredients ? r.ingredients.split('\n')[0] : '—';
+                    html += `
+                        <div class="recipe-card" data-id="${r.id}">
+                            <div class="card-header">
+                                <div class="card-title">${escapeHtml(r.name)}</div>
+                                <div class="meal-tag">${escapeHtml(r.meal)}</div>
+                            </div>
+                            <div class="card-preview">${escapeHtml(preview)}</div>
+                            <div class="card-actions">
+                                <button class="btn-open" data-id="${r.id}">Открыть</button>
+                                <button class="btn-delete" data-id="${r.id}" title="Удалить рецепт">🗑️</button>
+                            </div>
+                        </div>
+                    `;
+                });
+                recipeCardsContainer.innerHTML = html;
+
+                document.querySelectorAll('.recipe-card').forEach(card => {
+                    card.addEventListener('click', (e) => {
+                        if (e.target.closest('.btn-delete')) return;
+                        openModal(card.dataset.id);
+                    });
+                });
+                document.querySelectorAll('.btn-open').forEach(btn => {
+                    btn.addEventListener('click', (e) => { e.stopPropagation(); openModal(btn.dataset.id); });
+                });
+                document.querySelectorAll('.btn-delete').forEach(btn => {
+                    btn.addEventListener('click', (e) => { e.stopPropagation(); deleteRecipe(btn.dataset.id); });
+                });
+            }
+
+            function deleteRecipe(id) {
+                const r = recipes.find(x => x.id === id);
+                if (!r) return;
+                if (!confirm(`Удалить рецепт «${r.name}»?`)) return;
+                recipes = recipes.filter(x => x.id !== id);
+                saveRecipes();
+                Object.keys(weekMenu).forEach(k => { if (weekMenu[k] === id) delete weekMenu[k]; });
+                saveMenu();
+                renderRecipeCards();
+                renderWeekMenu();
+                showToast('Рецепт удалён');
+                syncToGoogle(); // авто-синхронизация
+            }
+
+            // —— Модальное окно ——
+            function openModal(id) {
+                const r = recipes.find(x => x.id === id);
+                if (!r) return;
+                currentModalRecipe = r;
+                modalTitle.textContent = r.name;
+                modalContent.innerHTML = `
+                    <div class="recipe-section"><h4>Раздел</h4><p style="background:transparent;border:none;padding:0.2rem 0;">${escapeHtml(r.meal)}</p></div>
+                    <div class="recipe-section"><h4>Ингредиенты</h4><p>${escapeHtml(r.ingredients || '—')}</p></div>
+                    <div class="recipe-section"><h4>Способ приготовления</h4><p>${escapeHtml(r.steps || '—')}</p></div>
+                `;
+                modalOverlay.classList.add('visible');
+            }
+            function closeModal() { modalOverlay.classList.remove('visible'); currentModalRecipe = null; }
+
+            function copyToClipboard(text) {
+                navigator.clipboard.writeText(text).catch(() => {
+                    const ta = document.createElement('textarea');
+                    ta.value = text; document.body.appendChild(ta); ta.select();
+                    document.execCommand('copy'); document.body.removeChild(ta);
+                });
+            }
+
+            function copyModalRecipe() {
+                if (!currentModalRecipe) return;
+                const r = currentModalRecipe;
+                const text = `🍽️ ${r.name}\n📌 Раздел: ${r.meal}\n\n🥕 Ингредиенты:\n${r.ingredients || '—'}\n\n👩‍🍳 Приготовление:\n${r.steps || '—'}`;
+                copyToClipboard(text);
+                showToast('Рецепт скопирован');
+            }
+
+            // —— Меню ——
+            function renderWeekMenu() {
+                let html = '';
+                DAYS.forEach(day => {
+                    html += `<tr><td class="day-label">${day}</td>`;
+                    MEALS.forEach(meal => {
+                        const key = `${day}|${meal}`;
+                        const selId = weekMenu[key] || '';
+                        const suitable = recipes.filter(r => r.meal === meal);
+                        const others = recipes.filter(r => r.meal !== meal);
+                        let opts = '<option value="">—</option>';
+                        suitable.forEach(r => { opts += `<option value="${r.id}" ${selId===r.id?'selected':''}>${escapeHtml(r.name)}</option>`; });
+                        if (others.length) {
+                            opts += `<option disabled>─────</option>`;
+                            others.forEach(r => { opts += `<option value="${r.id}" ${selId===r.id?'selected':''}>${escapeHtml(r.name)} (${r.meal})</option>`; });
+                        }
+                        html += `<td><select class="menu-select" data-day="${day}" data-meal="${meal}">${opts}</select></td>`;
+                    });
+                    html += `</tr>`;
+                });
+                menuTableBody.innerHTML = html;
+
+                document.querySelectorAll('.menu-select').forEach(sel => {
+                    sel.addEventListener('change', () => {
+                        const day = sel.dataset.day, meal = sel.dataset.meal;
+                        const key = `${day}|${meal}`;
+                        if (sel.value) weekMenu[key] = sel.value; else delete weekMenu[key];
+                        saveMenu();
+                        syncToGoogle(); // авто-синхронизация
+                    });
+                });
+            }
+
+            function copyMenuAsText() {
+                let text = '📅 Меню на неделю\n\n';
+                DAYS.forEach(day => {
+                    text += `● ${day}\n`;
+                    MEALS.forEach(meal => {
+                        const key = `${day}|${meal}`;
+                        const rid = weekMenu[key];
+                        const r = rid ? recipes.find(x => x.id === rid) : null;
+                        text += `   ${meal}: ${r ? r.name : '—'}\n`;
+                    });
+                    text += '\n';
+                });
+                copyToClipboard(text.trim());
+                showToast('Меню скопировано');
+            }
+
+            function clearMenu() {
+                if (!confirm('Очистить всё меню на неделю?')) return;
+                weekMenu = {};
+                saveMenu();
+                renderWeekMenu();
+                showToast('Меню очищено');
+                syncToGoogle();
+            }
+
+            // —— Добавление ——
+            function addRecipe() {
+                const name = recipeNameInput.value.trim();
+                const meal = recipeMealSelect.value;
+                const ing = recipeIngredientsTextarea.value.trim();
+                const steps = recipeStepsTextarea.value.trim();
+                if (!name) { showToast('Введите название рецепта'); return; }
+
+                recipes.push({ id: generateId(), name, meal, ingredients: ing, steps });
+                saveRecipes();
+                recipeNameInput.value = '';
+                recipeIngredientsTextarea.value = '';
+                recipeStepsTextarea.value = '';
+                recipeMealSelect.value = 'Завтрак';
+                addFormContainer.classList.remove('active');
+                renderRecipeCards();
+                renderWeekMenu();
+                showToast('Рецепт добавлен');
+                syncToGoogle(); // авто-синхронизация
+            }
+
+            function toggleAddForm() {
+                addFormContainer.classList.toggle('active');
+                if (addFormContainer.classList.contains('active')) recipeNameInput.focus();
+            }
+
+            // —— Инициализация ——
+            function init() {
+                loadRecipes();
+                loadMenu();
+                renderRecipeCards();
+                renderWeekMenu();
+
+                searchInput.addEventListener('input', renderRecipeCards);
+                toggleAddFormBtn.addEventListener('click', toggleAddForm);
+                cancelAddBtn.addEventListener('click', () => addFormContainer.classList.remove('active'));
+                saveRecipeBtn.addEventListener('click', addRecipe);
+                copyMenuBtn.addEventListener('click', copyMenuAsText);
+                copyMenuTextBtn.addEventListener('click', copyMenuAsText);
+                clearMenuBtn.addEventListener('click', clearMenu);
+                syncToGoogleBtn.addEventListener('click', syncToGoogle);
+                syncFromGoogleBtn.addEventListener('click', syncFromGoogle);
+
+                modalCloseBtn.addEventListener('click', closeModal);
+                modalCloseIconBtn.addEventListener('click', closeModal);
+                modalOverlay.addEventListener('click', (e) => { if (e.target === modalOverlay) closeModal(); });
+                modalCopyBtn.addEventListener('click', copyModalRecipe);
+                document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && modalOverlay.classList.contains('visible')) closeModal(); });
+            }
+
+            init();
+        })();
+    </script>
+</body>
+</html>
